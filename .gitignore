@@ -1,6 +1,8 @@
 # ignore any testing files in the same dir
 *.cbz
 *.png
+# however, do add the pngs in assets
+!/assets/*.png
 pyrightconfig.json
 
 

@@ -32,6 +32,9 @@ class Interface(QSplitter):
         _ = self.viewer_handler_frame.pages_reordered.connect(
             self.model.update_page_order
         )
+        _ = self.viewer_handler_frame.switched_to_manga.connect(
+            lambda: self.super_awesome_sidebar.viewer_tab.width_box.setEnabled(False)
+        )
 
         _ = self.super_awesome_sidebar.action_sent.connect(
             self.model.handle_new_page_action

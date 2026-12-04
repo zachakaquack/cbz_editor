@@ -15,7 +15,8 @@ from widgets.viewer.manga_viewer import MangaViewer
 class ViewerHandlerFrame(QFrame):
 
     new_page_clicked: Signal = Signal(PageInfo, int)  # index of page
-    pages_reordered: Signal = Signal(list)
+    pages_reordered: Signal = Signal(list)  # list[PageInfo]
+    switched_to_manga: Signal = Signal()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, *kwargs)
@@ -67,8 +68,9 @@ class ViewerHandlerFrame(QFrame):
 
         # if we get pages and we're on no pages splash, switch to manga by default
         if self.switcher.active_switch and self.switcher.active_switch[0] == "no_pages":
-            print("switching to manga", len(self._page_infos))
             _ = self.switcher.switchTo("manga")
+            # used to tell the sidebar to disable the width meter
+            self.switched_to_manga.emit()
 
         if self.switcher.active_switch:
             _current_name, current_widget = self.switcher.active_switch

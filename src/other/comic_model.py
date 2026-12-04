@@ -137,16 +137,36 @@ class ComicModel(QObject):
 
     def _add_page(self) -> None:
         popup: QFileDialog = QFileDialog()
+        # TODO: open more than one file at once, open a dir of images
         file, _ = popup.getOpenFileName(
             caption="Choose Image File...", filter="Image Files (*.png *.jpg)"
         )
+
+        if self.cbz is None:
+            return
+
         if file:
+            page: PageInfo = PageInfo.load(file)
+            self._check_updated_pages(page)
             if self.clicked_page_index == -1:
                 # if we haven't selected a page yet, default to beginning of list
-                self.cbz.pages.insert(0, PageInfo.load(file))
+                self.cbz.pages.insert(0, page)
             else:
-                self.cbz.pages.insert(self.clicked_page_index + 1, PageInfo.load(file))
+                self.cbz.pages.insert(self.clicked_page_index + 1, page)
             self.refresh_cbz()
+            self.pages_updated.emit()
+
+    def _check_updated_pages(self, most_recent_added_page: PageInfo) -> None:
+
+        if self.cbz is None:
+            return
+
+        # TODO: warning here when add warning system
+
+        # only check if we have more than one page, otherwise duplicate page will trigger
+        for i, page in enumerate(self.cbz.pages):
+            if page.content == most_recent_added_page.content:
+                print("DUPLICATE PAGE ON INDEX:", i)
 
     def _export_page(self) -> None:
         if self.clicked_page_index == -1:

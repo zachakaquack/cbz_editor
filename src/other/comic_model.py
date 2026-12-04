@@ -158,6 +158,9 @@ class ComicModel(QObject):
             return
         self.clicked_page.save(save_location)
 
+    def create_new_cbz(self) -> None:
+        print("creating new cbz")
+
     # KILL EVERYONE!!!!!
     # surely theres a better way to do this
     def handle_updated_information(

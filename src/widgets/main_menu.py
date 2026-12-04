@@ -7,6 +7,7 @@ from consts import Colors
 
 class MainMenu(QMenuBar):
 
+    new_cbz: Signal = Signal()
     load_new_cbz: Signal = Signal()
     save_cbz: Signal = Signal()
     save_as_cbz: Signal = Signal()
@@ -25,16 +26,19 @@ class MainMenu(QMenuBar):
         self.file_menu: QMenu = self.addMenu("&File")
 
         self.load_new_cbz_action: QAction = QAction("Load New .cbz")
-        _ = self.load_new_cbz_action.triggered.connect(self.load_new_cbz.emit)
-        self.file_menu.addAction(self.load_new_cbz_action)
+        self.new_cbz_action: QAction = QAction("Create Blank .cbz")
 
         # on first go, it does not overwrite the existing; you must explicitly save over it
         self.save_cbz_action: QAction = QAction("Save (.cbz)")
         self.save_as_cbz_action: QAction = QAction("Save As (.cbz)")
 
+        _ = self.load_new_cbz_action.triggered.connect(self.load_new_cbz.emit)
+        _ = self.new_cbz_action.triggered.connect(self.new_cbz.emit)
         _ = self.save_cbz_action.triggered.connect(self.save_cbz.emit)
         _ = self.save_as_cbz_action.triggered.connect(self.save_as_cbz.emit)
 
+        self.file_menu.addAction(self.new_cbz_action)
+        self.file_menu.addAction(self.load_new_cbz_action)
         self.file_menu.addAction(self.save_cbz_action)
         self.file_menu.addAction(self.save_as_cbz_action)
 

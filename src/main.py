@@ -36,7 +36,9 @@ class MainWindow(QMainWindow):
         # for "Save (.cbz)" option
         self.previously_saved_location: Path | None = None
 
+        # lovely
         self.my_epic_menu: MainMenu = MainMenu()
+        _ = self.my_epic_menu.new_cbz.connect(self.interface.model.create_new_cbz)
         _ = self.my_epic_menu.load_new_cbz.connect(self.load_new_cbz)
         _ = self.my_epic_menu.save_cbz.connect(self.save_cbz)
         _ = self.my_epic_menu.save_as_cbz.connect(self.save_as_cbz)

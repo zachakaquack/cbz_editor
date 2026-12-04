@@ -122,9 +122,12 @@ class ComicModel(QObject):
         self.edit_stack.push(JoinRightRemainingUnderCommand(self))
 
     def _remove_page(self) -> None:
-        # TODO: handle if no pages are left to delete (stale page index?)
         if self.clicked_page_index != -1:
             self.edit_stack.push(DeletePageCommand(self))
+
+        if self.cbz is not None and len(self.cbz.pages) == 0:
+            self.clicked_page_index = -1
+            self.clicked_page = None
 
     def _duplicate_page(self) -> None:
         if self.clicked_page_index != -1:

@@ -56,22 +56,24 @@ class ViewerHandlerFrame(QFrame):
 
     def load_pages(self, pages: list[PageInfo] | None) -> None:
 
-        current = self.switcher.active_switch
-
+        # if we get pages, use those pages now and in the future
         if pages is not None:
-            # if we get pages, use those pages now and in the future
             self._page_infos = pages
-        else:
-            # if we dont get pages, use the current saved pages
-            pages = self._page_infos
 
-        if pages == []:
+        # if no more pages, swap to splash screen
+        if self._page_infos == []:
             _ = self.switcher.switchTo("no_pages")
             return
 
-        if current:
-            _current_name, current_widget = current
-            current_widget.load_pages(pages)
+        # if we get pages and we're on no pages splash, switch to manga by default
+        if self.switcher.active_switch and self.switcher.active_switch[0] == "no_pages":
+            print("switching to manga", len(self._page_infos))
+            _ = self.switcher.switchTo("manga")
+
+        if self.switcher.active_switch:
+            _current_name, current_widget = self.switcher.active_switch
+            print(f"{_current_name = }")
+            current_widget.load_pages(self._page_infos)
 
     @override
     def dropEvent(self, ev: QDropEvent, /) -> None:

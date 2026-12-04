@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QFrame, QSizePolicy, QVBoxLayout
 from cbz import PageInfo
 
 from consts import Colors
+from widgets.no_pages_splash import NoPagesSplash
 from widgets.switcher import Switcher
 from widgets.viewer.longstrip_viewer import LongStripViewer
 from widgets.viewer.manga_viewer import MangaViewer
@@ -38,10 +39,12 @@ class ViewerHandlerFrame(QFrame):
         self.switcher: Switcher = Switcher()
         self.manga_viewer: MangaViewer = MangaViewer()
         self.long_strip_viewer: LongStripViewer = LongStripViewer()
+        self.no_pages_splash: NoPagesSplash = NoPagesSplash()
 
         _ = self.switcher.addSwitcher("manga", self.manga_viewer)
         _ = self.switcher.addSwitcher("long_strip", self.long_strip_viewer)
-        _ = self.switcher.setMainSwitch("manga")
+        _ = self.switcher.addSwitcher("no_pages", self.no_pages_splash)
+        _ = self.switcher.setMainSwitch("no_pages")
 
         _ = self.manga_viewer.new_page_clicked.connect(self.new_page_clicked.emit)
         _ = self.manga_viewer.pages_reordered.connect(self.pages_reordered.emit)
@@ -52,14 +55,20 @@ class ViewerHandlerFrame(QFrame):
         self.main_layout.addWidget(self.switcher)
 
     def load_pages(self, pages: list[PageInfo] | None) -> None:
+
         current = self.switcher.active_switch
 
-        if pages:
+        if pages is not None:
             # if we get pages, use those pages now and in the future
             self._page_infos = pages
         else:
             # if we dont get pages, use the current saved pages
             pages = self._page_infos
+
+        if pages == []:
+            _ = self.switcher.switchTo("no_pages")
+            return
+
         if current:
             _current_name, current_widget = current
             current_widget.load_pages(pages)

@@ -45,9 +45,7 @@ class Interface(QSplitter):
 
         _ = self.model.new_cbz_loaded.connect(self.we_gon_reload_this_cbz_or_die_trying)
         _ = self.model.pages_updated.connect(
-            lambda: self.super_awesome_sidebar.information_tab.update_information(
-                self.model.cbz, self.model.clicked_page
-            )
+            self.we_gon_reload_all_our_pages_or_die_trying
         )
 
         # (broken) manga test
@@ -61,7 +59,6 @@ class Interface(QSplitter):
         # self.load_new_cbz_path(
         #     Path("/home/zach/Desktop/python/atsupagefixergui/tutorial_c0001.cbz")
         # )
-        self.switch_to_manga()
 
     def switch_to_manga(self) -> None:
         _ = self.viewer_handler_frame.switcher.switchTo("manga")
@@ -81,6 +78,18 @@ class Interface(QSplitter):
         self.super_awesome_sidebar.information_tab.update_information(
             self.model.cbz, self.model.clicked_page
         )
+
+    def we_gon_reload_all_our_pages_or_die_trying(self) -> None:
+        self.super_awesome_sidebar.information_tab.update_information(
+            self.model.cbz, self.model.clicked_page
+        )
+
+        active = self.viewer_handler_frame.switcher.active_switch
+        if active:
+            if active[0] == "no_pages":
+                _ = self.viewer_handler_frame.switcher.switchTo("manga")
+                # tell it to reload all the pages
+                self.viewer_handler_frame.load_pages(None)
 
     def we_gon_update_this_page_or_die_trying(
         self, new_page_info: PageInfo, new_page_index: int

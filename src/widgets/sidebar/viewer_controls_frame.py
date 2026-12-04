@@ -32,6 +32,10 @@ class ViewerControlsFrame(QFrame):
 
         self.width_box = self._WidthBox()
         self.width_box.value_changed.connect(self.emit_width_change)
+
+        # set enabled to false by default, as both the no_pages splash and
+        # the manga viewer don't use it. when we switch to .cbz, it gets re-enabled
+        self.width_box.setEnabled(False)
         self.main_layout.addWidget(self.width_box)
 
     def emit_width_change(self, value: int) -> None:

@@ -66,6 +66,10 @@ class ComicModel(QObject):
         self.new_cbz_loaded.emit()
 
     def handle_new_page_action(self, action: PageActions) -> None:
+
+        if not hasattr(self, "cbz"):
+            return
+
         match action:
             case PageActions.JOIN_RIGHT_OVER:
                 self._join_right_over()
@@ -166,6 +170,10 @@ class ComicModel(QObject):
     def handle_updated_information(
         self, info_type: InformationUpdateType, new_value: str
     ) -> None:
+
+        if not hasattr(self, "cbz"):
+            return
+
         # print(f"{info_type = }, {new_value = }")
         match info_type:
             case InformationUpdateType.PAGE_TYPE:

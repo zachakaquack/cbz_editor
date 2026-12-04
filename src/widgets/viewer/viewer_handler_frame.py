@@ -41,6 +41,7 @@ class ViewerHandlerFrame(QFrame):
 
         _ = self.switcher.addSwitcher("manga", self.manga_viewer)
         _ = self.switcher.addSwitcher("long_strip", self.long_strip_viewer)
+        _ = self.switcher.setMainSwitch("manga")
 
         _ = self.manga_viewer.new_page_clicked.connect(self.new_page_clicked.emit)
         _ = self.manga_viewer.pages_reordered.connect(self.pages_reordered.emit)
@@ -49,7 +50,6 @@ class ViewerHandlerFrame(QFrame):
         _ = self.long_strip_viewer.pages_reordered.connect(self.pages_reordered.emit)
 
         self.main_layout.addWidget(self.switcher)
-        _ = self.switcher.switchTo("long_strip")
 
     def load_pages(self, pages: list[PageInfo] | None) -> None:
         current = self.switcher.active_switch

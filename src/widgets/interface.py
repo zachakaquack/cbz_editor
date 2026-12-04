@@ -51,16 +51,16 @@ class Interface(QSplitter):
         )
 
         # (broken) manga test
-        self.load_new_cbz_path(
-            Path(
-                "/home/zach/Desktop/python/atsupagefixergui/What You Love Youll Do Well - c0002 - Ch.3 Chapter 3.cbz"
-            )
-        )
+        # self.load_new_cbz_path(
+        #     Path(
+        #         "/home/zach/Desktop/python/atsupagefixergui/What You Love Youll Do Well - c0002 - Ch.3 Chapter 3.cbz"
+        #     )
+        # )
 
         # (normal) longstrip test
-        self.load_new_cbz_path(
-            Path("/home/zach/Desktop/python/atsupagefixergui/tutorial_c0001.cbz")
-        )
+        # self.load_new_cbz_path(
+        #     Path("/home/zach/Desktop/python/atsupagefixergui/tutorial_c0001.cbz")
+        # )
 
     def switch_to_manga(self) -> None:
         _ = self.viewer_handler_frame.switcher.switchTo("manga")

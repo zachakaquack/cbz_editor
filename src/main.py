@@ -48,7 +48,7 @@ class MainWindow(QMainWindow):
         )
         self.setMenuBar(self.my_epic_menu)
 
-        # self._open_starter_popup()
+        self._open_starter_popup()
 
     def save_cbz(self) -> None:
         if not self.previously_saved_location:

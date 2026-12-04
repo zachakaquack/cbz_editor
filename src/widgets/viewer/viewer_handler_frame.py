@@ -1,0 +1,69 @@
+from typing import override
+
+from PySide6.QtCore import Signal
+from PySide6.QtGui import QDropEvent, Qt
+from PySide6.QtWidgets import QFrame, QSizePolicy, QVBoxLayout
+from cbz import PageInfo
+
+from consts import Colors
+from widgets.switcher import Switcher
+from widgets.viewer.longstrip_viewer import LongStripViewer
+from widgets.viewer.manga_viewer import MangaViewer
+
+
+class ViewerHandlerFrame(QFrame):
+
+    new_page_clicked: Signal = Signal(PageInfo, int)  # index of page
+    pages_reordered: Signal = Signal(list)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, *kwargs)
+
+        self._page_infos: list[PageInfo] = []
+
+        self.setStyleSheet(f"background-color: {Colors.viewer_bg};")
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+        self.main_layout: QVBoxLayout = QVBoxLayout(self)
+        self.setLayout(self.main_layout)
+        self.main_layout.setContentsMargins(0, 0, 0, 0)
+        self.main_layout.setSpacing(0)
+        self.main_layout.setAlignment(
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter
+        )
+
+        # each viewer will recv a list of PageInfo's which do hold image data
+        # each viewer is responsible to display the images in their own way
+        # (manga vs long strip)
+        self.switcher: Switcher = Switcher()
+        self.manga_viewer: MangaViewer = MangaViewer()
+        self.long_strip_viewer: LongStripViewer = LongStripViewer()
+
+        _ = self.switcher.addSwitcher("manga", self.manga_viewer)
+        _ = self.switcher.addSwitcher("long_strip", self.long_strip_viewer)
+
+        _ = self.manga_viewer.new_page_clicked.connect(self.new_page_clicked.emit)
+        _ = self.manga_viewer.pages_reordered.connect(self.pages_reordered.emit)
+
+        _ = self.long_strip_viewer.new_page_clicked.connect(self.new_page_clicked.emit)
+        _ = self.long_strip_viewer.pages_reordered.connect(self.pages_reordered.emit)
+
+        self.main_layout.addWidget(self.switcher)
+        _ = self.switcher.switchTo("long_strip")
+
+    def load_pages(self, pages: list[PageInfo] | None) -> None:
+        current = self.switcher.active_switch
+
+        if pages:
+            # if we get pages, use those pages now and in the future
+            self._page_infos = pages
+        else:
+            # if we dont get pages, use the current saved pages
+            pages = self._page_infos
+        if current:
+            _current_name, current_widget = current
+            current_widget.load_pages(pages)
+
+    @override
+    def dropEvent(self, ev: QDropEvent, /) -> None:
+        return super().dropEvent(ev)

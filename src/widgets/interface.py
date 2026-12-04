@@ -61,6 +61,7 @@ class Interface(QSplitter):
         # self.load_new_cbz_path(
         #     Path("/home/zach/Desktop/python/atsupagefixergui/tutorial_c0001.cbz")
         # )
+        self.switch_to_manga()
 
     def switch_to_manga(self) -> None:
         _ = self.viewer_handler_frame.switcher.switchTo("manga")

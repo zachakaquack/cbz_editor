@@ -39,7 +39,7 @@ class MainInformationFrame(QFrame):
         self.main_layout.addWidget(self.page_information)
 
     def update_information(
-        self, comic_info: ComicInfo, current_page_info: PageInfo
+        self, comic_info: ComicInfo | None, current_page_info: PageInfo | None
     ) -> None:
         self.comic_information.update_information(comic_info)
         self.page_information.update_information(current_page_info)

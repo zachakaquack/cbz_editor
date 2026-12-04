@@ -92,7 +92,10 @@ class PageInformationFrame(QGroupBox):
         _ = self.page_type.info_updated.connect(self.info_updated.emit)
         _ = self.is_double.info_updated.connect(self.info_updated.emit)
 
-    def update_information(self, page_info: PageInfo) -> None:
+    def update_information(self, page_info: PageInfo | None) -> None:
+        if not page_info:
+            return
+
         self.page_type.set_value(page_info.type)
         self.is_double.set_value("Yes" if page_info.double else "No")
         self.image_size.set_value(f"{page_info.image_size}")

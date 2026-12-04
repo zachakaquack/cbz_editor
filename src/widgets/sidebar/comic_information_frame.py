@@ -40,7 +40,7 @@ class ComicInformationFrame(QGroupBox):
         _ = self.scroller.info_updated.connect(self.info_updated.emit)
         self.main_layout.addWidget(self.scroller)
 
-    def update_information(self, comic_info: ComicInfo) -> None:
+    def update_information(self, comic_info: ComicInfo | None) -> None:
         self.scroller.update_information(comic_info)
 
 
@@ -110,7 +110,11 @@ class ComicInformationScroller(QScrollArea):
         self.book_price: InfoEditorBox
         self.add_everything()
 
-    def update_information(self, comic_info: ComicInfo) -> None:
+    def update_information(self, comic_info: ComicInfo | None) -> None:
+        if not comic_info:
+            self.title.set_value("Unknown Title")
+            return
+
         self.title.set_value(f"{comic_info.title}")
         self.series.set_value(f"{comic_info.series}")
         self.number.set_value(f"{comic_info.number}")

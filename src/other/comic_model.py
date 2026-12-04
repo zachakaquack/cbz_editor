@@ -35,8 +35,8 @@ class ComicModel(QObject):
         super().__init__(*args, *kwargs)
 
         self.current_cbz_path: Path
-        self.cbz: ComicInfo
-        self.clicked_page: PageInfo
+        self.cbz: ComicInfo | None = None
+        self.clicked_page: PageInfo | None = None
         self.clicked_page_index: int = -1
 
         self.edit_stack: QUndoStack = QUndoStack()
@@ -48,7 +48,7 @@ class ComicModel(QObject):
         self.new_cbz_loaded.emit()
 
     def get_all_pages_pageinfo(self) -> list[PageInfo]:
-        return self.cbz.pages
+        return self.cbz.pages if self.cbz else []
 
     def update_current_cbz_path(self, new_path: Path) -> None:
         self.current_cbz_path = new_path
@@ -59,7 +59,8 @@ class ComicModel(QObject):
         self.clicked_page_index = new_index
 
     def update_page_order(self, new_page_order: list[PageInfo]) -> None:
-        self.cbz.pages = new_page_order
+        if self.cbz:
+            self.cbz.pages = new_page_order
 
     def refresh_cbz(self) -> None:
         # it's gonna be in the same spot, so just reload it
@@ -67,7 +68,7 @@ class ComicModel(QObject):
 
     def handle_new_page_action(self, action: PageActions) -> None:
 
-        if not hasattr(self, "cbz"):
+        if self.cbz is None:
             return
 
         match action:
@@ -91,6 +92,9 @@ class ComicModel(QObject):
             case PageActions.EXPORT_PAGE:
                 self._export_page()
 
+    # these four functions below don't need to check
+    # for self.cbz existing because the functions will not
+    # be called if self.cbz doesn't exist
     def _join_right_over(self) -> None:
         # dont do it if no room to join right
         if self.clicked_page_index >= len(self.cbz.pages) - 1:
@@ -118,22 +122,28 @@ class ComicModel(QObject):
         self.edit_stack.push(JoinRightRemainingUnderCommand(self))
 
     def _remove_page(self) -> None:
-        self.edit_stack.push(DeletePageCommand(self))
+        # TODO: handle if no pages are left to delete (stale page index?)
+        if self.clicked_page_index != -1:
+            self.edit_stack.push(DeletePageCommand(self))
 
     def _duplicate_page(self) -> None:
-        self.edit_stack.push(DuplicatePageCommand(self))
+        if self.clicked_page_index != -1:
+            self.edit_stack.push(DuplicatePageCommand(self))
 
     def prepare_filename(self) -> str:
-        return f"{self.cbz.series} - Chapter {self.cbz.number}" + ".cbz"
+        series = "Unknown Series" if not self.cbz else self.cbz.series
+        number = "Unknown Number" if not self.cbz else self.cbz.number
+        return f"{series} - Chapter {number}" + ".cbz"
 
     def prepare_page_filename(self) -> str:
-        return (
-            f"{self.cbz.series} - Chapter {self.cbz.number} - Page #{self.clicked_page_index + 1}"
-            + ".png"
-        )
+        series = "Unknown Series" if not self.cbz else self.cbz.series
+        number = "Unknown Number" if not self.cbz else self.cbz.number
+        page_index = "?" if not self.cbz else self.clicked_page_index
+        return f"{series} - Chapter {number} - Page #{page_index}" + ".png"
 
     def save_cbz_to(self, path: Path) -> None:
-        self.cbz.save(path)
+        if self.cbz:
+            self.cbz.save(path)
 
     def _add_page(self) -> None:
         popup: QFileDialog = QFileDialog()
@@ -180,10 +190,12 @@ class ComicModel(QObject):
         )[0]
         if not save_location:
             return
-        self.clicked_page.save(save_location)
+        if self.clicked_page:
+            self.clicked_page.save(save_location)
 
     def create_new_cbz(self) -> None:
-        print("creating new cbz")
+        self.cbz = ComicInfo(title="New .cbz")
+        self.refresh_cbz()
 
     # KILL EVERYONE!!!!!
     # surely theres a better way to do this
@@ -191,7 +203,9 @@ class ComicModel(QObject):
         self, info_type: InformationUpdateType, new_value: str
     ) -> None:
 
-        if not hasattr(self, "cbz"):
+        if not self.cbz:
+            return
+        if not self.clicked_page:
             return
 
         # print(f"{info_type = }, {new_value = }")

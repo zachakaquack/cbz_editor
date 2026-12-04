@@ -157,7 +157,7 @@ class ComicModel(QObject):
 
         if file:
             page: PageInfo = PageInfo.load(file)
-            self._check_updated_pages(page)
+            self._check_pages_before_adding(page)
             if self.clicked_page_index == -1:
                 # if we haven't selected a page yet, default to beginning of list
                 self.cbz.pages.insert(0, page)
@@ -166,7 +166,7 @@ class ComicModel(QObject):
             self.refresh_cbz()
             self.pages_updated.emit()
 
-    def _check_updated_pages(self, most_recent_added_page: PageInfo) -> None:
+    def _check_pages_before_adding(self, most_recent_added_page: PageInfo) -> None:
 
         if self.cbz is None:
             return

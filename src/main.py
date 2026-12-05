@@ -50,7 +50,6 @@ class MainWindow(QMainWindow):
         )
         self.setMenuBar(self.my_epic_menu)
 
-        # self._open_starter_popup()
 
     def save_cbz(self) -> None:
         if not self.previously_saved_location:
@@ -91,14 +90,6 @@ class MainWindow(QMainWindow):
         files = self.open_cbz_picker()
         if files:
             self.interface.model.update_current_cbz_path(Path(f"{files[0]}"))
-
-    def _open_starter_popup(self) -> None:
-        files = self.open_cbz_picker()
-        if not files:
-            self._open_no_file_selected_dialog()
-            exit()
-
-        self.interface.model.update_current_cbz_path(Path(f"{files[0]}"))
 
     def _open_no_file_selected_dialog(self) -> None:
         popup: QDialog = QDialog()

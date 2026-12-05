@@ -55,6 +55,9 @@ class ViewerHandlerFrame(QFrame):
 
         self.main_layout.addWidget(self.switcher)
 
+    def reset_pages(self) -> None:
+        self._page_infos = []
+
     def load_pages(self, pages: list[PageInfo] | None) -> None:
 
         # if we get pages, use those pages now and in the future

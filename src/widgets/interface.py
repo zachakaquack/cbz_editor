@@ -73,6 +73,10 @@ class Interface(QSplitter):
         self.viewer_handler_frame.load_pages(None)
         self.super_awesome_sidebar.viewer_tab.width_box.setEnabled(True)
 
+    def switch_to_no_pages(self) -> None:
+        _ = self.viewer_handler_frame.switcher.switchTo("no_pages")
+        self.viewer_handler_frame.reset_pages()
+
     def load_new_cbz_path(self, cbz_path: Path) -> None:
         self.model.update_current_cbz_path(cbz_path)
 

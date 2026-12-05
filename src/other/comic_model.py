@@ -34,18 +34,26 @@ class ComicModel(QObject):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, *kwargs)
 
-        self.current_cbz_path: Path
+        self.current_cbz_path: Path | None = None
         self.cbz: ComicInfo | None = None
         self.clicked_page: PageInfo | None = None
         self.clicked_page_index: int = -1
 
         self.edit_stack: QUndoStack = QUndoStack()
 
+    def close_current_cbz(self) -> None:
+        self.current_cbz_path = None
+        self.cbz = None
+        self.clicked_page = None
+        self.clicked_page_index = -1
+        self.edit_stack.clear()
+
     def _update_cbz(self) -> None:
-        self.cbz = ComicInfo.from_cbz(self.current_cbz_path)
-        self.clicked_page = self.cbz.pages[0]
-        self.clicked_page_index = 0
-        self.new_cbz_loaded.emit()
+        if self.current_cbz_path:
+            self.cbz = ComicInfo.from_cbz(self.current_cbz_path)
+            self.clicked_page = self.cbz.pages[0]
+            self.clicked_page_index = 0
+            self.new_cbz_loaded.emit()
 
     def get_all_pages_pageinfo(self) -> list[PageInfo]:
         return self.cbz.pages if self.cbz else []

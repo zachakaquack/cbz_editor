@@ -43,3 +43,7 @@ class MainInformationFrame(QFrame):
     ) -> None:
         self.comic_information.update_information(comic_info)
         self.page_information.update_information(current_page_info)
+
+    def reset_info(self) -> None:
+        self.comic_information.update_information(ComicInfo(title=""))
+        self.page_information.update_information(PageInfo())

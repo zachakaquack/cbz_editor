@@ -40,8 +40,10 @@ class MainWindow(QMainWindow):
         self.my_epic_menu: MainMenu = MainMenu()
         _ = self.my_epic_menu.new_cbz.connect(self.interface.model.create_new_cbz)
         _ = self.my_epic_menu.load_new_cbz.connect(self.load_new_cbz)
+        _ = self.my_epic_menu.close_current_cbz.connect(self.close_current_cbz)
         _ = self.my_epic_menu.save_cbz.connect(self.save_cbz)
         _ = self.my_epic_menu.save_as_cbz.connect(self.save_as_cbz)
+
         _ = self.my_epic_menu.undo.connect(self.interface.model.edit_stack.undo)
         _ = self.my_epic_menu.redo.connect(self.interface.model.edit_stack.redo)
         _ = self.my_epic_menu.switch_to_manga.connect(self.interface.switch_to_manga)
@@ -50,6 +52,17 @@ class MainWindow(QMainWindow):
         )
         self.setMenuBar(self.my_epic_menu)
 
+        self.interface.model.create_new_cbz()
+
+    def close_current_cbz(self) -> None:
+        # reset model
+        self.interface.model.close_current_cbz()
+
+        # reset sidebar
+        self.interface.super_awesome_sidebar.information_tab.reset_info()
+
+        # reset pages
+        self.interface.switch_to_no_pages()
 
     def save_cbz(self) -> None:
         if not self.previously_saved_location:

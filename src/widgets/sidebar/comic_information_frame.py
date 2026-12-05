@@ -111,7 +111,7 @@ class ComicInformationScroller(QScrollArea):
         self.add_everything()
 
     def update_information(self, comic_info: ComicInfo | None) -> None:
-        if not comic_info:
+        if comic_info is None:
             self.title.set_value("Unknown Title")
             return
 

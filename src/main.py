@@ -44,12 +44,15 @@ class MainWindow(QMainWindow):
         _ = self.my_epic_menu.save_cbz.connect(self.save_cbz)
         _ = self.my_epic_menu.save_as_cbz.connect(self.save_as_cbz)
 
-        _ = self.my_epic_menu.undo.connect(self.interface.model.edit_stack.undo)
-        _ = self.my_epic_menu.redo.connect(self.interface.model.edit_stack.redo)
         _ = self.my_epic_menu.switch_to_manga.connect(self.interface.switch_to_manga)
         _ = self.my_epic_menu.switch_to_long_strip.connect(
             self.interface.switch_to_long_strip
         )
+        _ = self.my_epic_menu.combine_cbz.connect(lambda: True)
+        _ = self.my_epic_menu.separate_cbz.connect(lambda: True)
+
+        _ = self.my_epic_menu.undo.connect(self.interface.model.edit_stack.undo)
+        _ = self.my_epic_menu.redo.connect(self.interface.model.edit_stack.redo)
         self.setMenuBar(self.my_epic_menu)
 
         self.interface.model.create_new_cbz()

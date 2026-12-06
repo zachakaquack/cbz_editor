@@ -70,13 +70,11 @@ class Interface(QFrame):
         # )
 
     def switch_to_manga(self) -> None:
-        _ = self.viewer_handler_frame.switcher.switchTo("manga")
-        self.viewer_handler_frame.load_pages(None)
+        self.viewer_handler_frame.load_pages_and_switch(None, switch_to="manga")
         self.super_awesome_sidebar.viewer_tab.width_box.setEnabled(False)
 
     def switch_to_long_strip(self) -> None:
-        _ = self.viewer_handler_frame.switcher.switchTo("long_strip")
-        self.viewer_handler_frame.load_pages(None)
+        self.viewer_handler_frame.load_pages_and_switch(None, switch_to="long_strip")
         self.super_awesome_sidebar.viewer_tab.width_box.setEnabled(True)
 
     def switch_to_no_pages(self) -> None:
@@ -87,7 +85,9 @@ class Interface(QFrame):
         self.model.update_current_cbz_path(cbz_path)
 
     def we_gon_reload_this_cbz_or_die_trying(self) -> None:
-        self.viewer_handler_frame.load_pages(self.model.get_all_pages_pageinfo())
+        self.viewer_handler_frame.load_pages_and_switch(
+            self.model.get_all_pages_pageinfo()
+        )
         self.super_awesome_sidebar.information_tab.update_information(
             self.model.cbz, self.model.clicked_page
         )
@@ -102,7 +102,7 @@ class Interface(QFrame):
             if active[0] == "no_pages":
                 _ = self.viewer_handler_frame.switcher.switchTo("manga")
                 # tell it to reload all the pages
-                self.viewer_handler_frame.load_pages(None)
+                self.viewer_handler_frame.load_pages_and_switch(None)
 
     def we_gon_update_this_page_or_die_trying(
         self, new_page_info: PageInfo, new_page_index: int

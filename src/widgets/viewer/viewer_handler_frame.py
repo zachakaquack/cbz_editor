@@ -63,23 +63,27 @@ class ViewerHandlerFrame(QFrame):
     def reset_pages(self) -> None:
         self._page_infos = []
 
-    def load_pages(self, pages: list[PageInfo] | None) -> None:
+    def load_pages_and_switch(
+        self, pages: list[PageInfo] | None, switch_to: str = "dontswitch"
+    ) -> None:
 
         # if we get pages, use those pages now and in the future
         if pages is not None:
             self._page_infos = pages
 
-        # if no more pages, swap to splash screen
+        # if we recv pages and there are none, swap to splash screen
         if self._page_infos == []:
-            # _ = self.switcher.switchTo("no_pages")
+            _ = self.switcher.switchTo("no_pages")
             return
 
-        # if we get pages and we're on no pages splash, switch to manga by default
+        # if we're on no pages splash, switch to manga by default
         if self.switcher.active_switch and self.switcher.active_switch[0] == "no_pages":
             _ = self.switcher.switchTo("manga")
             # used to tell the sidebar to disable the width meter
             self.switched_to_manga.emit()
 
+        if switch_to != "dontswitch":
+            _ = self.switcher.switchTo(switch_to)
         if self.switcher.active_switch:
             _current_name, current_widget = self.switcher.active_switch
             current_widget.load_pages(self._page_infos)

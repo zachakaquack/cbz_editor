@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QApplication,
     QPushButton,
+    QStyle,
     QVBoxLayout,
 )
 import sys
@@ -18,6 +19,8 @@ import sys
 from consts import Colors
 from widgets.interface import Interface
 from widgets.main_menu import MainMenu
+from widgets.windows.combiner_window import CombinerWindow
+from widgets.windows.separator_window import SeparatorWindow
 
 
 class MainWindow(QMainWindow):
@@ -36,6 +39,10 @@ class MainWindow(QMainWindow):
         # for "Save (.cbz)" option
         self.previously_saved_location: Path | None = None
 
+        # windows
+        self.combiner_window: CombinerWindow | None = None
+        self.separator_window: SeparatorWindow | None = None
+
         # lovely
         self.my_epic_menu: MainMenu = MainMenu()
         _ = self.my_epic_menu.new_cbz.connect(self.interface.model.create_new_cbz)
@@ -48,14 +55,38 @@ class MainWindow(QMainWindow):
         _ = self.my_epic_menu.switch_to_long_strip.connect(
             self.interface.switch_to_long_strip
         )
-        _ = self.my_epic_menu.combine_cbz.connect(lambda: True)
-        _ = self.my_epic_menu.separate_cbz.connect(lambda: True)
+        _ = self.my_epic_menu.combine_cbz.connect(self.handle_combiner)
+        _ = self.my_epic_menu.separate_cbz.connect(self.handle_separator)
 
         _ = self.my_epic_menu.undo.connect(self.interface.model.edit_stack.undo)
         _ = self.my_epic_menu.redo.connect(self.interface.model.edit_stack.redo)
         self.setMenuBar(self.my_epic_menu)
 
-        self.interface.model.create_new_cbz()
+    def handle_combiner(self) -> None:
+        if self.combiner_window is None:
+            self.combiner_window = CombinerWindow(parent=self)
+        self.combiner_window.setGeometry(
+            QStyle.alignedRect(
+                Qt.LayoutDirection.LeftToRight,
+                Qt.AlignmentFlag.AlignCenter,
+                self.combiner_window.size(),
+                self.rect(),
+            )
+        )
+        self.combiner_window.show()
+
+    def handle_separator(self) -> None:
+        if self.separator_window is None:
+            self.separator_window = SeparatorWindow(parent=self)
+        self.separator_window.setGeometry(
+            QStyle.alignedRect(
+                Qt.LayoutDirection.LeftToRight,
+                Qt.AlignmentFlag.AlignCenter,
+                self.separator_window.size(),
+                self.rect(),
+            )
+        )
+        self.separator_window.show()
 
     def close_current_cbz(self) -> None:
         # reset model
@@ -124,6 +155,10 @@ class MainWindow(QMainWindow):
     @override
     def keyPressEvent(self, event: QKeyEvent, /) -> None:
         if event.key() == Qt.Key.Key_Escape:
+            if self.combiner_window is not None:
+                del self.combiner_window
+            if self.separator_window is not None:
+                del self.separator_window
             _ = self.close()
 
         return super().keyPressEvent(event)

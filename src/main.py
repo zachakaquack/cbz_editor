@@ -62,6 +62,14 @@ class MainWindow(QMainWindow):
         _ = self.my_epic_menu.redo.connect(self.interface.model.edit_stack.redo)
         self.setMenuBar(self.my_epic_menu)
 
+    def get_multiple_cbz_dialog(self) -> list[str]:
+        popup: QFileDialog = QFileDialog()
+        popup.setWindowTitle("Choose .cbz Files...")
+        popup.setFileMode(QFileDialog.FileMode.ExistingFiles)
+        popup.setNameFilter("Comic Files (*.cbz)")
+        _ = popup.exec()
+        return popup.selectedFiles()
+
     def handle_combiner(self) -> None:
         if self.combiner_window is None:
             self.combiner_window = CombinerWindow(parent=self)
@@ -73,6 +81,10 @@ class MainWindow(QMainWindow):
                 self.rect(),
             )
         )
+
+        comic_files: list[str] = self.get_multiple_cbz_dialog()
+        self.combiner_window.load_files(comic_files)
+
         self.combiner_window.show()
 
     def handle_separator(self) -> None:

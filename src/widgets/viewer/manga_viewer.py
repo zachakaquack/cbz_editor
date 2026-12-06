@@ -68,6 +68,7 @@ class MangaViewer(QScrollArea):
         """
         load the pages and prepare layout to be filled
         """
+
         while (child := self.main_layout.takeAt(0)) is not None:
             if child.widget() and isinstance(child.widget(), ClickablePageFrame):
                 child.widget().deleteLater()  # pyright: ignore[reportOptionalMemberAccess]

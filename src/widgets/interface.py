@@ -1,8 +1,10 @@
 from pathlib import Path
 
+from PySide6.QtGui import Qt
 from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
     QSizePolicy,
-    QSplitter,
 )
 from cbz import PageInfo
 
@@ -11,20 +13,24 @@ from widgets.sidebar.main_sidebar import MainSidebar
 from widgets.viewer.viewer_handler_frame import ViewerHandlerFrame
 
 
-class Interface(QSplitter):
+class Interface(QFrame):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, *kwargs)
 
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.setChildrenCollapsible(False)
 
         self.model: ComicModel = ComicModel()
+
+        self.main_layout: QHBoxLayout = QHBoxLayout(self)
+        self.main_layout.setContentsMargins(10, 10, 10, 10)
+        self.main_layout.setSpacing(10)
+        self.main_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.viewer_handler_frame: ViewerHandlerFrame = ViewerHandlerFrame()
         self.super_awesome_sidebar: MainSidebar = MainSidebar()
 
-        self.addWidget(self.viewer_handler_frame)
-        self.addWidget(self.super_awesome_sidebar)
+        self.main_layout.addWidget(self.viewer_handler_frame)
+        self.main_layout.addWidget(self.super_awesome_sidebar)
 
         _ = self.viewer_handler_frame.new_page_clicked.connect(
             self.we_gon_update_this_page_or_die_trying

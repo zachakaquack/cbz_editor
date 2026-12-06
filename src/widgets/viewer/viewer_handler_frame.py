@@ -1,13 +1,14 @@
 from typing import override
 
-from PySide6.QtCore import Signal
-from PySide6.QtGui import QDropEvent, Qt
+from PySide6.QtCore import QPoint, QRect, Signal
+from PySide6.QtGui import QDropEvent, QResizeEvent, Qt
 from PySide6.QtWidgets import QFrame, QSizePolicy, QVBoxLayout
 from cbz import PageInfo
 
 from consts import Colors
 from widgets.no_pages_splash import NoPagesSplash
 from widgets.switcher import Switcher
+from widgets.viewer.buttons_overlay import ButtonsOverlay
 from widgets.viewer.longstrip_viewer import LongStripViewer
 from widgets.viewer.manga_viewer import MangaViewer
 
@@ -37,10 +38,16 @@ class ViewerHandlerFrame(QFrame):
         # each viewer will recv a list of PageInfo's which do hold image data
         # each viewer is responsible to display the images in their own way
         # (manga vs long strip)
-        self.switcher: Switcher = Switcher()
+        self.switcher: Switcher = Switcher(self)
+        self.switcher.setGeometry(self.rect())
+
         self.manga_viewer: MangaViewer = MangaViewer()
         self.long_strip_viewer: LongStripViewer = LongStripViewer()
         self.no_pages_splash: NoPagesSplash = NoPagesSplash()
+
+        self.overlay: ButtonsOverlay = ButtonsOverlay(self)
+        self.overlay.move(0, 0)
+        self.overlay.raise_()
 
         _ = self.switcher.addSwitcher("manga", self.manga_viewer)
         _ = self.switcher.addSwitcher("long_strip", self.long_strip_viewer)
@@ -53,8 +60,6 @@ class ViewerHandlerFrame(QFrame):
         _ = self.long_strip_viewer.new_page_clicked.connect(self.new_page_clicked.emit)
         _ = self.long_strip_viewer.pages_reordered.connect(self.pages_reordered.emit)
 
-        self.main_layout.addWidget(self.switcher)
-
     def reset_pages(self) -> None:
         self._page_infos = []
 
@@ -66,7 +71,7 @@ class ViewerHandlerFrame(QFrame):
 
         # if no more pages, swap to splash screen
         if self._page_infos == []:
-            _ = self.switcher.switchTo("no_pages")
+            # _ = self.switcher.switchTo("no_pages")
             return
 
         # if we get pages and we're on no pages splash, switch to manga by default
@@ -77,9 +82,19 @@ class ViewerHandlerFrame(QFrame):
 
         if self.switcher.active_switch:
             _current_name, current_widget = self.switcher.active_switch
-            print(f"{_current_name = }")
             current_widget.load_pages(self._page_infos)
 
     @override
     def dropEvent(self, ev: QDropEvent, /) -> None:
         return super().dropEvent(ev)
+
+    @override
+    def resizeEvent(self, event: QResizeEvent, /) -> None:
+        new_rect: QRect = self.switcher.rect()
+        new_rect.setSize(event.size())
+        self.switcher.setGeometry(new_rect)
+
+        padding_rect: QRect = QRect(QPoint(10, 10), self.overlay.sizeHint())
+        self.overlay.setGeometry(padding_rect)
+
+        return super().resizeEvent(event)
